@@ -144,7 +144,7 @@ Mitosiz.Site.Purchase.Index.Controller = function () {
         },
         AjaxUpdatePurchseForAdminSuccess: function (data) {
             if (data) {
-                if (data.isSuccess) {
+                if (data.isSuccess && data.data) {
                     Swal.fire("Excelente !!", "La compra fue actualizada !!", "success")
                     base.Control.modalUpdate().modal('hide');
                     base.Function.GetPurchasesAdmin();
@@ -166,7 +166,7 @@ Mitosiz.Site.Purchase.Index.Controller = function () {
         },
         AjaxDeletePurchaseSuccess: function (data) {
             if (data) {
-                if (data.isSuccess) {
+                if (data.isSuccess && data.data != "Error") {
                     Swal.fire("Excelente !!", "La compra fue eliminada !!", "success")
                     base.Function.GetPurchasesAdmin();
                 }

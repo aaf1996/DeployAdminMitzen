@@ -3,6 +3,7 @@ Mitosiz.Site.MovementOfCommittees.Index.Controller = function () {
     var base = this;
     base.Initialize = function () {
         base.Ajax.AjaxGetPeriods.submit();
+        base.Ajax.AjaxGetTypePurchasesForEditPurchase.submit();
         base.Function.clsNumberPagination();
         base.Function.clsUpdateDataClick();
         base.Control.slcTypeOfMovementFilter().change(base.Event.slcTypeOfMovementFilterChange);
@@ -12,6 +13,7 @@ Mitosiz.Site.MovementOfCommittees.Index.Controller = function () {
         base.Control.btnSaveModal().click(base.Event.btnSaveModalClick);
         base.Control.btnPayCommissions().click(base.Event.btnPayCommissionsClick);
         base.Control.btnNewCommission().click(base.Event.btnNewCommissionClick);
+        base.Control.slcTypeProcess().change(base.Event.slcTypeProcessChange);
         base.Control.txtNamesFilter().autocomplete({
             source: function (request, response) {
                 $.ajax({
@@ -102,7 +104,7 @@ Mitosiz.Site.MovementOfCommittees.Index.Controller = function () {
         slcPeriodModal: function () { return $('#slcPeriodModal'); },
         txtNamesModal: function () { return $('#txtNamesModal'); },
         slcStatusModal: function () { return $('#slcStatusModal'); },
-        txtTypeOfMovementModal: function () { return $('#txtTypeOfMovementModal'); },
+        slcTypeProcess: function () { return $('#slcTypeProcess'); },
         txtConceptModal: function () { return $('#txtConceptModal'); },
         txtAmountModal: function () { return $('#txtAmountModal'); },
         txtObservationModal: function () { return $('#txtObservationModal'); },
@@ -120,6 +122,32 @@ Mitosiz.Site.MovementOfCommittees.Index.Controller = function () {
             }
             else {
                 base.Control.divPeriodFilter().show();
+            }
+        },
+        slcTypeProcessChange: function () {
+            var typeProcessId = base.Control.slcTypeProcess().val();
+            if (typeProcessId == 1 || typeProcessId == 2) {
+                base.Control.divPeriodModal().show();
+            }
+            else {
+                base.Control.divPeriodModal().hide();
+            }
+        },
+        AjaxGetTypePurchasesForEditPurchaseSuccess: function (data) {
+            if (data) {
+                if (data.isSuccess) {
+                    base.Control.slcTypeProcess().empty();
+                    $.each(data.data, function (key, value) {
+                        // Los canjes (3 y 4) son solo de socios
+                        if (value.mappingTypeMovementOfCommitteesId != 3 && value.mappingTypeMovementOfCommitteesId != 4) {
+                            base.Control.slcTypeProcess().append($('<option>', {
+                                value: value.mappingTypeMovementOfCommitteesId,
+                                text: value.typeProcess
+                            }));
+                        }
+                    });
+                    base.Control.slcTypeProcess().selectpicker('refresh');
+                }
             }
         },
         AjaxGetPeriodSuccess: function (data) {
@@ -161,7 +189,8 @@ Mitosiz.Site.MovementOfCommittees.Index.Controller = function () {
                 if (data.isSuccess) {
                     base.Control.txtNamesModal().val(data.data.storeName);
                     base.Control.hiddenStoreIdModal().val(data.data.storeId);
-                    base.Control.txtTypeOfMovementModal().val(data.data.typeOfMovement);
+                    base.Control.slcTypeProcess().val(data.data.mappingTypeMovementOfCommitteesId);
+                    base.Control.slcTypeProcess().selectpicker('refresh');
                     base.Control.txtConceptModal().val(data.data.concept);
                     base.Control.txtAmountModal().val(data.data.amount);
                     base.Control.divObservationModal().show();
@@ -260,6 +289,7 @@ Mitosiz.Site.MovementOfCommittees.Index.Controller = function () {
             }
         },
         btnUpdateModalClick: function () {
+            var typeProcessId = base.Control.slcTypeProcess().val();
             if (base.Control.hiddenStoreIdModal().val() == '') {
                 Swal.fire("Oops...", "Debe completar todos los campos", "error")
             }
@@ -267,27 +297,30 @@ Mitosiz.Site.MovementOfCommittees.Index.Controller = function () {
                 base.Ajax.AjaxUpdateMovementOfCommitteesForAdmin.data = {
                     movementOfCommitteesWholesaleId: base.Parameters.movementOfCommitteesId,
                     storeId: base.Control.hiddenStoreIdModal().val(),
-                    commissionPeriodId: base.Control.txtTypeOfMovementModal().val() == "Salida" ? null : base.Control.slcPeriodModal().val(),
+                    commissionPeriodId: typeProcessId == 1 || typeProcessId == 2 ? base.Control.slcPeriodModal().val() : null,
                     status: base.Control.slcStatusModal().val(),
                     concept: base.Control.txtConceptModal().val(),
                     fileName: "",
                     observation: base.Control.txtObservationModal().val(),
-                    amount: base.Control.txtAmountModal().val()
+                    amount: base.Control.txtAmountModal().val(),
+                    mappingTypeMovementOfCommitteesId: typeProcessId
                 };
                 base.Ajax.AjaxUpdateMovementOfCommitteesForAdmin.submit();
             }
         },
         btnSaveModalClick: function () {
-            if (base.Control.hiddenStoreIdModal().val() == '' || base.Control.txtAmountModal().val() == '') {
+            var typeProcessId = base.Control.slcTypeProcess().val();
+            if (base.Control.hiddenStoreIdModal().val() == '' || base.Control.hiddenStoreIdModal().val() == '0' || base.Control.txtAmountModal().val() == '') {
                 Swal.fire("Oops...", "Debe completar todos los campos", "error")
             }
             else {
                 base.Ajax.AjaxSaveMovementOfCommitteesForAdmin.data = {
                     storeId: base.Control.hiddenStoreIdModal().val(),
-                    commissionPeriodId: base.Control.slcPeriodModal().val(),
-                    typeOfMovement: base.Control.txtTypeOfMovementModal().val(),
+                    commissionPeriodId: typeProcessId == 1 || typeProcessId == 2 ? base.Control.slcPeriodModal().val() : null,
+                    typeOfMovement: typeProcessId == 1 || typeProcessId == 2 ? "Ingreso" : "Salida",
                     concept: base.Control.txtConceptModal().val(),
-                    amount: base.Control.txtAmountModal().val()
+                    amount: base.Control.txtAmountModal().val(),
+                    mappingTypeMovementOfCommitteesId: typeProcessId
                 };
                 base.Ajax.AjaxSaveMovementOfCommitteesForAdmin.submit();
             }
@@ -297,13 +330,14 @@ Mitosiz.Site.MovementOfCommittees.Index.Controller = function () {
             base.Control.txtNamesModal().val("");
             base.Control.slcPeriodModal().find('option:first').prop('selected', true);
             base.Control.slcPeriodModal().selectpicker('refresh');
-            base.Control.txtTypeOfMovementModal().val("");
+            // Un registro manual nace como Comision Compartida: asi no se borra al volver a asignar el periodo
+            base.Control.slcTypeProcess().val(2);
+            base.Control.slcTypeProcess().selectpicker('refresh');
             base.Control.txtConceptModal().val("");
             base.Control.txtAmountModal().val("");
 
 
             base.Control.divPeriodModal().show();
-            base.Control.txtTypeOfMovementModal().val("Ingreso");
             base.Control.divStatusModal().hide();
             base.Control.divObservationModal().hide();
             base.Control.btnSaveModal().show();
@@ -359,6 +393,11 @@ Mitosiz.Site.MovementOfCommittees.Index.Controller = function () {
             action: Mitosiz.Site.MovementOfCommittees.Actions.InsertComissionTobeReceived,
             autoSubmit: false,
             onSuccess: base.Event.AjaxInsertComissionTobeReceivedSuccess
+        }),
+        AjaxGetTypePurchasesForEditPurchase: new Mitosiz.Site.UI.Web.Components.Ajax({
+            action: Mitosiz.Site.MovementOfCommittees.Actions.GetTypePurchasesForEditPurchase,
+            autoSubmit: false,
+            onSuccess: base.Event.AjaxGetTypePurchasesForEditPurchaseSuccess
         }),
     };
     base.Function = {

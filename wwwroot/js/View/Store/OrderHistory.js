@@ -81,7 +81,7 @@ Mitosiz.Site.OrderHistory.Index.Controller = function () {
                     base.Function.GetOrderAdmin();
                 }
                 else {
-                    Swal.fire("Oops...", "Ocurrió un error, Por favor intententelo nuevamente", "error")
+                    Swal.fire("Oops...", data.data.message || "Ocurrió un error, Por favor intententelo nuevamente", "error")
                     base.Function.GetOrderAdmin();
                 }
             }
@@ -93,7 +93,7 @@ Mitosiz.Site.OrderHistory.Index.Controller = function () {
                     base.Function.GetOrderAdmin();
                 }
                 else {
-                    Swal.fire("Oops...", "Ocurrió un error, Por favor intententelo nuevamente", "error")
+                    Swal.fire("Oops...", data.data.message || "Ocurrió un error, Por favor intententelo nuevamente", "error")
                     base.Function.GetOrderAdmin();
                 }
             }

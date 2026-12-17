@@ -59,7 +59,12 @@ Mitosiz.Site.AvailableBalance.Index.Controller = function () {
         },
         AjaxUpdateAvailableBalanceSuccess: function (data) {
             if (data) {
-                base.Function.ShowToastr("El Saldo Disponible fue actualizado");
+                if (data.isSuccess && data.data) {
+                    base.Function.ShowToastr("El Saldo Disponible fue actualizado");
+                }
+                else {
+                    Swal.fire("Oops...", "Ocurrió un error, Por favor intententelo nuevamente", "error")
+                }
                 base.Function.GetAvailableBalance();
             }
         },
@@ -162,6 +167,7 @@ Mitosiz.Site.AvailableBalance.Index.Controller = function () {
                     '<td class="column-modal" id="tdQuantity' + data.storeId + '">' + data.amount + '</td>' +
                     '<td class="column-modal"><input type="text" value="0" style="text-align: center;" class="form-control mb-xl-0 mb-1" id="txtInc' + data.storeId + '"></td>' +
                     '<td class="column-modal"><input type="text" value="0" style="text-align: center;" class="form-control mb-xl-0 mb-1" id="txtDec' + data.storeId + '"></td>' +
+                    '<td class="column-modal"><input type="text" maxlength="250" class="form-control mb-xl-0 mb-1" id="txtObs' + data.storeId + '"></td>' +
                     '<td class="column-modal">' +
                     '<div class="btnUptStock" value="' + data.storeId + '">' +
                     '<a class= "btn btn-primary shadow btn-s sharp me-1">' +
@@ -180,10 +186,22 @@ Mitosiz.Site.AvailableBalance.Index.Controller = function () {
             var parentElement = $(document);
             parentElement.on('click', '.btnUptStock', function () {
                 var storeId = $(this).attr('value');
+                var increase = parseFloat($('#txtInc' + storeId + '').val()) || 0;
+                var decrease = parseFloat($('#txtDec' + storeId + '').val()) || 0;
+                var observation = $('#txtObs' + storeId + '').val().trim();
+                if (increase < 0 || decrease < 0 || increase == decrease) {
+                    Swal.fire("Oops...", "Debe ingresar el monto a aumentar o disminuir", "error")
+                    return;
+                }
+                if (observation == '') {
+                    Swal.fire("Oops...", "Debe ingresar el motivo del ajuste", "error")
+                    return;
+                }
                 base.Ajax.AjaxUpdateAvailableBalance.data = {
-                    increase: $('#txtInc' + storeId + '').val(),
-                    decrease: $('#txtDec' + storeId + '').val(),
+                    increase: increase,
+                    decrease: decrease,
                     storeId: storeId,
+                    observation: observation,
                     lastModifierTime: null
                 };
                 base.Ajax.AjaxUpdateAvailableBalance.submit();
